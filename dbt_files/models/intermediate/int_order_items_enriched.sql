@@ -26,7 +26,7 @@ SELECT
   --nilai yg bisa diolah di level order_item
   oi.price::numeric item_price, 
   oi.freight_value::numeric item_freight_value,
-  (oi.price::numeric + oi.freight_value::numeric) item_total_value
+  (oi.price::numeric + oi.freight_value::numeric) item_total_value,
 
   --data terkait waktu
   oi.shipping_limit_date,
@@ -40,8 +40,8 @@ SELECT
   o.order_estimated_delivery_date,
   CASE 
     WHEN o.order_delivered_carrier_date is null then 'not_shipped'
-    WHEN o.order_delivered_carrier_date <= oia.earliest_shipping_limit_date then 'fully_on_time'
-    WHEN o.order_delivered_carrier_date <= oia.latest_shipping_limit_date then 'partial_delay'
+    WHEN o.order_delivered_carrier_date <= ois.earliest_shipping_limit_date then 'fully_on_time'
+    WHEN o.order_delivered_carrier_date <= ois.latest_shipping_limit_date then 'partial_delay'
     ELSE 'late' END AS shipping_sla_status,
   CASE WHEN o.order_delivered_customer_date <= o.order_estimated_delivery_date THEN 'on_time' 
     ELSE 'late' END AS delivery_status
