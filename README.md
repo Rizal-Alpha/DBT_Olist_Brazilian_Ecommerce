@@ -123,16 +123,19 @@ Saatnya "lakukan import" dengan cara klik kanan pada masing2 table raw dan pilih
 ```bash
 # ketik di terminal vs code
 pip install dbt-postgres
-dbt init dbt_files
+dbt init dbt_files #ini nama folder tempat file DBT akan disimpan
 ```
 
 #### isi jawaban dari dbt init:
 
-Database: postgres
-host: ep-dry-cake-a1f2781s-pooler.ap-southeast-1.aws.neon.tech | port: 5432 | user: neondb_owner | pass: (password di neon)
-dbname: dbt_assign25 (harus sama dengan database diatas tadi)
-schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi).
-threads: 4
+- Database: postgres
+- host: ep-dry-cake-a1f2781s-pooler.ap-southeast-1.aws.neon.tech
+- port: 5432
+- user: neondb_owner
+- pass: (password di neon)
+- dbname: dbt_assign25 (harus sama dengan database diatas tadi)
+- schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi).
+- threads: 4
 
 #### Masuk hingga ke folder path dbt_files
 
@@ -288,7 +291,7 @@ FROM {{source('olistEcomm_raw', 'sellers')}}
 ```sql
 --int_order_items_enriched.sql
 
-/*walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment tidak bisa karena di tabelnya terhubung dengan level order_id sedangkan price dan freight_value ada di tabel order_items sehingga price dan fv tadi kita masukkan  */
+--walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment tidak bisa karena di tabelnya terhubung dengan level order_id sedangkan price dan freight_value ada di tabel order_items sehingga price dan fv tadi kita masukkan
 with order_items_shipping as (
   SELECT
     order_id,
