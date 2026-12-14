@@ -1,14 +1,21 @@
-/*walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment tidak bisa karena di tabelnya terhubung dengan level order_id sedangkan price dan freight_value ada di tabel order_items sehingga price dan fv tadi kita masukkan  */
+--walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena 
+--hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment 
+--tidak bisa karena di tabelnya terhubung dengan level order_id sedangkan price 
+--dan freight_value ada di tabel order_items sehingga price dan fv tadi kita 
+--masukkan ke query utama
 with order_items_shipping as (
   SELECT
     order_id,
     MIN(shipping_limit_date) as earliest_shipping_limit_date,
-    MAX(shipping_limit_date) as latest_shipping_limit_date,
+    MAX(shipping_limit_date) as latest_shipping_limit_date
   FROM {{ref('stg_order_items')}}
   GROUP BY order_id
 )
 
-/*di tabel order_items, dapat diketahui data2 yg bisa diolah adalah stg_product (ada product_id), stg_seller (ada seller_id), shipping_limit_date (karena hasil olahan terkait dgn tabel orders maka shipping_limit_date dilakukan aggregasi di level GROUP BY order_id, baca lagi diatas), price dan freight_value*/
+--di tabel order_items, dapat diketahui data2 yg bisa diolah adalah price, freight_value
+--stg_product (ada product_id), stg_seller (ada seller_id), shipping_limit_date 
+--(karena hasil olahan terkait dgn tabel orders maka shipping_limit_date dilakukan 
+--aggregasi di level GROUP BY order_id, baca lagi diatas) 
 SELECT
   --identitas per tabel
   oi.order_id,
