@@ -291,7 +291,10 @@ FROM {{source('olistEcomm_raw', 'sellers')}}
 ```sql
 --int_order_items_enriched.sql
 
---walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment tidak bisa karena di tabelnya terhubung dengan level order_id sedangkan price dan freight_value ada di tabel order_items sehingga price dan fv tadi kita masukkan
+--walau ini adalah level order_item, group by tetap dilakukan berdasar order_id
+--karena hanya untuk perbandingan logika case-when bukan untuk dijumlahkan,
+--itu sebabnya payment tidak bisa karena di tabelnya terhubung dengan level order_id
+--sedangkan price dan freight_value ada di tabel order_items sehingga price dan fv tadi kita masukkan
 with order_items_shipping as (
   SELECT
     order_id,
@@ -301,7 +304,11 @@ with order_items_shipping as (
   GROUP BY order_id
 )
 
-/*di tabel order_items, dapat diketahui data2 yg bisa diolah adalah stg_product (ada product_id), stg_seller (ada seller_id), shipping_limit_date (karena hasil olahan terkait dgn tabel orders maka shipping_limit_date dilakukan aggregasi di level GROUP BY order_id, baca lagi diatas), price dan freight_value*/
+--di tabel order_items, dapat diketahui data2 yg bisa diolah adalah
+--stg_product (ada product_id), stg_seller (ada seller_id),
+--shipping_limit_date (karena hasil olahan terkait dgn tabel orders
+--maka shipping_limit_date dilakukan aggregasi di level GROUP BY order_id,
+--baca lagi diatas), price dan freight_value
 SELECT
   --identitas per tabel
   oi.order_id,
@@ -347,7 +354,14 @@ LEFT JOIN {{ref('stg_sellers')}} s ON oi.seller_id = s.seller_id
 LEFT JOIN {{ref('stg_customers')}} c ON o.customer_id = c.customer_id
 
 --int_orders_enriched.sql
-/*Untuk kolom2 di intermediate yg ingin dibuat berdasarkan level orders ini cara liatnya bukan hanya di tabel orders, tapi segala tabel yg memiliki order_id. Terkait dgn tabel payments (hanya agg (payments) yg bisa karena tujuannya cuma buat aggregasi (dalam hal ini: SUM), tidak semua kolom, karena kalau dilihat di datanya atau pengecekan di bawah ini, banyak payment_sequential, payment_type, payment_installment yg memiliki order_id yg sama, karenanya order_id di sini bukanlah PK )*/
+
+--Untuk kolom2 di intermediate yg ingin dibuat berdasarkan level orders ini
+--cara liatnya bukan hanya di tabel orders, tapi segala tabel yg memiliki order_id.
+--Terkait dgn tabel payments (hanya agg (payments) yg bisa karena tujuannya
+--cuma buat aggregasi (dalam hal ini: SUM), tidak semua kolom, karena
+--kalau dilihat di datanya atau pengecekan di bawah ini, banyak payment_sequential,
+--payment_type, payment_installment yg memiliki order_id yg sama, karenanya
+--order_id di sini bukanlah PK )
 with order_items_agg as (
   SELECT
     order_id,
