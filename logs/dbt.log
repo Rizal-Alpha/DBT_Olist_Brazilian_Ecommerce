@@ -1,0 +1,157 @@
+[0m16:41:06.373983 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000224D796DFD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000224D54BCCD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000224DA38F890>]}
+
+
+============================== 16:41:06.384205 | f9b76ca2-e745-440f-95d0-2a6843d81198 ==============================
+[0m16:41:06.384205 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m16:41:06.386108 [debug] [MainThread]: running dbt with arguments {'maximum_seed_size_mib': '1', 'no_print': 'None', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'target_path': 'None', 'version_check': 'True', 'printer_width': '80', 'write_json': 'True', 'introspect': 'True', 'log_cache_events': 'False', 'empty': 'None', 'cache_selected_only': 'False', 'log_format': 'default', 'debug': 'False', 'fail_fast': 'False', 'partial_parse': 'True', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'profiles_dir': 'C:\\Users\\ihsan\\.dbt', 'indirect_selection': 'eager', 'hints_enabled': 'True', 'invocation_command': 'dbt init dbt_assignment25', 'use_experimental_parser': 'False', 'use_colors': 'True', 'log_path': 'logs'}
+[0m16:41:06.387996 [debug] [MainThread]: Tracking: tracking
+[0m16:41:06.454900 [debug] [MainThread]: Starter project path: d:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\.venv\Lib\site-packages\dbt\include\starter_project
+[0m16:41:06.483242 [info ] [MainThread]: Setting up your profile.
+[0m16:44:21.950875 [info ] [MainThread]: Profile dbt_assignment25 written to C:\Users\ihsan\.dbt\profiles.yml using target's profile_template.yml and your supplied values.
+[0m16:44:22.052441 [info ] [MainThread]: Running dbt debug to validate the project...
+[0m16:44:22.061831 [info ] [MainThread]: dbt version: 1.13.0-b1
+[0m16:44:22.062960 [info ] [MainThread]: python version: 3.14.6
+[0m16:44:22.064394 [info ] [MainThread]: python path: d:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\.venv\Scripts\python.exe
+[0m16:44:22.066136 [info ] [MainThread]: os info: Windows-11-10.0.26300-SP0
+[0m16:44:22.230512 [info ] [MainThread]: Using profiles dir at C:\Users\ihsan\.dbt
+[0m16:44:22.231773 [info ] [MainThread]: Using profiles.yml file at C:\Users\ihsan\.dbt\profiles.yml
+[0m16:44:22.232629 [info ] [MainThread]: Using dbt_project.yml file at D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_assignment25\dbt_project.yml
+[0m16:44:22.238738 [info ] [MainThread]: adapter type: postgres
+[0m16:44:22.240132 [info ] [MainThread]: adapter version: 1.11.0
+[0m16:44:22.590179 [info ] [MainThread]: Configuration:
+[0m16:44:22.593252 [info ] [MainThread]:   profiles.yml file [[32mOK found and valid[0m]
+[0m16:44:22.594977 [info ] [MainThread]:   dbt_project.yml file [[32mOK found and valid[0m]
+[0m16:44:22.597282 [info ] [MainThread]: Required dependencies:
+[0m16:44:22.600379 [debug] [MainThread]: Executing "git --help"
+[0m16:44:22.707922 [debug] [MainThread]: STDOUT: "b"usage: git [-v | --version] [-h | --help] [-C <path>] [-c <name>=<value>]\n           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]\n           [-p | --paginate | -P | --no-pager] [--no-replace-objects] [--no-lazy-fetch]\n           [--no-optional-locks] [--no-advice] [--bare] [--git-dir=<path>]\n           [--work-tree=<path>] [--namespace=<name>] [--config-env=<name>=<envvar>]\n           <command> [<args>]\n\nThese are common Git commands used in various situations:\n\nstart a working area (see also: git help tutorial)\n   clone      Clone a repository into a new directory\n   init       Create an empty Git repository or reinitialize an existing one\n\nwork on the current change (see also: git help everyday)\n   add        Add file contents to the index\n   mv         Move or rename a file, a directory, or a symlink\n   restore    Restore working tree files\n   rm         Remove files from the working tree and from the index\n\nexamine the history and state (see also: git help revisions)\n   bisect     Use binary search to find the commit that introduced a bug\n   diff       Show changes between commits, commit and working tree, etc\n   grep       Print lines matching a pattern\n   log        Show commit logs\n   show       Show various types of objects\n   status     Show the working tree status\n\ngrow, mark and tweak your common history\n   backfill   Download missing objects in a partial clone\n   branch     List, create, or delete branches\n   commit     Record changes to the repository\n   merge      Join two or more development histories together\n   rebase     Reapply commits on top of another base tip\n   reset      Reset current HEAD to the specified state\n   switch     Switch branches\n   tag        Create, list, delete or verify tags\n\ncollaborate (see also: git help workflows)\n   fetch      Download objects and refs from another repository\n   pull       Fetch from and integrate with another repository or a local branch\n   push       Update remote refs along with associated objects\n\n'git help -a' and 'git help -g' list available subcommands and some\nconcept guides. See 'git help <command>' or 'git help <concept>'\nto read about a specific subcommand or concept.\nSee 'git help git' for an overview of the system.\n""
+[0m16:44:22.709577 [debug] [MainThread]: STDERR: "b''"
+[0m16:44:22.710416 [info ] [MainThread]:  - git [[32mOK found[0m]
+
+[0m16:44:22.711373 [info ] [MainThread]: Connection:
+[0m16:44:22.712464 [info ] [MainThread]:   host: ep-dry-cake-a1f2781s-pooler.ap-southeast-1.aws.neon.tech
+[0m16:44:22.713361 [info ] [MainThread]:   port: 5432
+[0m16:44:22.714133 [info ] [MainThread]:   user: neondb_owner
+[0m16:44:22.715004 [info ] [MainThread]:   database: dbt_assign25
+[0m16:44:22.715763 [info ] [MainThread]:   schema: dbt_dev
+[0m16:44:22.716840 [info ] [MainThread]:   connect_timeout: 10
+[0m16:44:22.718528 [info ] [MainThread]:   role: None
+[0m16:44:22.719949 [info ] [MainThread]:   search_path: None
+[0m16:44:22.721129 [info ] [MainThread]:   keepalives_idle: 0
+[0m16:44:22.722400 [info ] [MainThread]:   sslmode: None
+[0m16:44:22.723626 [info ] [MainThread]:   sslcert: None
+[0m16:44:22.725166 [info ] [MainThread]:   sslkey: None
+[0m16:44:22.726636 [info ] [MainThread]:   sslrootcert: None
+[0m16:44:22.727714 [info ] [MainThread]:   application_name: dbt
+[0m16:44:22.729073 [info ] [MainThread]:   autocommit: False
+[0m16:44:22.730587 [info ] [MainThread]:   retries: 1
+[0m16:44:22.733732 [info ] [MainThread]: Registered adapter: postgres=1.11.0
+[0m16:44:23.921426 [debug] [MainThread]: Acquiring new postgres connection 'debug'
+[0m16:44:24.347729 [debug] [MainThread]: Using postgres connection "debug"
+[0m16:44:24.348435 [debug] [MainThread]: On debug: select 1 as id
+[0m16:44:24.349457 [debug] [MainThread]: Opening a new connection, currently in state init
+[0m16:44:27.108005 [debug] [MainThread]: SQL status: SELECT 1 in 2.758 seconds
+[0m16:44:27.117393 [debug] [MainThread]: On debug: Close
+[0m16:44:27.122424 [info ] [MainThread]:   Connection test: [[32mOK connection ok[0m]
+
+[0m16:44:27.127893 [info ] [MainThread]: [32mAll checks passed![0m
+[0m16:44:27.132923 [info ] [MainThread]: Your new dbt project "dbt_assignment25" was created!
+Initialized new project in D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_assignment25\dbt_assignment25
+
+For more information on how to configure the profiles.yml file,
+please consult the dbt documentation here:
+
+  https://docs.getdbt.com/docs/configure-your-profile
+
+One more thing:
+
+Need help? Don't hesitate to reach out to us via GitHub issues or on Slack:
+
+  https://community.getdbt.com/
+
+Happy modeling!
+
+[0m16:44:27.147215 [debug] [MainThread]: Command `dbt init` succeeded at 16:44:27.145364 after 201.09 seconds
+[0m16:44:27.150508 [debug] [MainThread]: Connection 'debug' was properly closed.
+[0m16:44:27.155346 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000224DA42FE10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000224D79CD250>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000224D859C380>]}
+[0m16:44:27.163246 [debug] [MainThread]: Flushing usage events
+[0m16:44:28.673652 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m18:19:24.465002 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001BBA459DFD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001BBA20ECCD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001BBA6FC3890>]}
+
+
+============================== 18:19:24.492830 | 54466056-e72b-4701-b959-c7a1c73e88dc ==============================
+[0m18:19:24.492830 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m18:19:24.494327 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'maximum_seed_size_mib': '1', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'version_check': 'True', 'printer_width': '80', 'write_json': 'True', 'empty': 'None', 'log_cache_events': 'False', 'introspect': 'True', 'cache_selected_only': 'False', 'fail_fast': 'False', 'debug': 'False', 'log_format': 'default', 'profiles_dir': 'C:\\Users\\ihsan\\.dbt', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'partial_parse': 'True', 'indirect_selection': 'eager', 'hints_enabled': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'invocation_command': 'dbt deps', 'log_path': 'logs'}
+[0m18:19:24.496913 [debug] [MainThread]: Tracking: tracking
+[0m18:19:24.499475 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m18:19:24.505430 [debug] [MainThread]: Command `dbt deps` failed at 18:19:24.504948 after 0.52 seconds
+[0m18:19:24.506933 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001BBA707C770>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001BBA6DC3D10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001BBA6F9FF00>]}
+[0m18:19:24.508319 [debug] [MainThread]: Flushing usage events
+[0m18:19:25.885466 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m18:24:54.538152 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001740292DFD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000017400488CD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000017405353890>]}
+
+
+============================== 18:24:54.549178 | bf25c010-f620-4a2e-90c0-855bad2f605f ==============================
+[0m18:24:54.549178 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m18:24:54.550567 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'maximum_seed_size_mib': '1', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'version_check': 'True', 'target_path': 'None', 'printer_width': '80', 'write_json': 'True', 'empty': 'None', 'log_cache_events': 'False', 'introspect': 'True', 'cache_selected_only': 'False', 'log_format': 'default', 'debug': 'False', 'fail_fast': 'False', 'partial_parse': 'True', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'profiles_dir': 'C:\\Users\\ihsan\\.dbt', 'invocation_command': 'dbt deps', 'hints_enabled': 'True', 'indirect_selection': 'eager', 'use_experimental_parser': 'False', 'use_colors': 'True', 'log_path': 'logs'}
+[0m18:24:54.552652 [debug] [MainThread]: Tracking: tracking
+[0m18:24:54.554066 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m18:24:54.556607 [debug] [MainThread]: Command `dbt deps` failed at 18:24:54.556126 after 0.41 seconds
+[0m18:24:54.557629 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001740540C770>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000017405153D10>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000001740532FF00>]}
+[0m18:24:54.558552 [debug] [MainThread]: Flushing usage events
+[0m18:24:56.045435 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m09:03:29.443835 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000018A14C9DFD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000018A127ECCD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000018A177239D0>]}
+
+
+============================== 09:03:29.454563 | 2ad585b2-d644-4e97-ae5f-1acba793d220 ==============================
+[0m09:03:29.454563 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m09:03:29.456049 [debug] [MainThread]: running dbt with arguments {'version_check': 'True', 'no_print': 'None', 'maximum_seed_size_mib': '1', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'target_path': 'None', 'static_parser': 'True', 'printer_width': '80', 'write_json': 'True', 'introspect': 'True', 'log_cache_events': 'False', 'empty': 'False', 'cache_selected_only': 'False', 'fail_fast': 'False', 'debug': 'False', 'log_format': 'default', 'profiles_dir': 'C:\\Users\\ihsan\\.dbt', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'partial_parse': 'True', 'indirect_selection': 'eager', 'hints_enabled': 'True', 'invocation_command': 'dbt run --select int_order_items_enriched', 'use_experimental_parser': 'False', 'use_colors': 'True', 'log_path': 'logs'}
+[0m09:03:29.456912 [debug] [MainThread]: Tracking: tracking
+[0m09:03:29.457921 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m09:03:29.459818 [debug] [MainThread]: Command `dbt run` failed at 09:03:29.459573 after 0.51 seconds
+[0m09:03:29.460503 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000018A176922C0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000018A176AFBF0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000018A177616A0>]}
+[0m09:03:29.461120 [debug] [MainThread]: Flushing usage events
+[0m09:03:31.414344 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m09:03:54.258650 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000024EB1D6DFD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000024EAF8C8CD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000024EB47F39D0>]}
+
+
+============================== 09:03:54.265928 | dcbaa150-3795-4b45-a587-54e29bbe0c56 ==============================
+[0m09:03:54.265928 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m09:03:54.267536 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'version_check': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'target_path': 'None', 'maximum_seed_size_mib': '1', 'printer_width': '80', 'write_json': 'True', 'empty': 'None', 'log_cache_events': 'False', 'introspect': 'True', 'cache_selected_only': 'False', 'fail_fast': 'False', 'debug': 'False', 'log_format': 'default', 'profiles_dir': 'C:\\Users\\ihsan\\.dbt', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'partial_parse': 'True', 'indirect_selection': 'eager', 'hints_enabled': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'invocation_command': 'dbt show --select int_order_items_enriched --limit 10', 'log_path': 'logs'}
+[0m09:03:54.268180 [debug] [MainThread]: Tracking: tracking
+[0m09:03:54.269023 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m09:03:54.271256 [debug] [MainThread]: Command `dbt show` failed at 09:03:54.270975 after 0.30 seconds
+[0m09:03:54.272366 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000024EB47622C0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000024EB477FBF0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x0000024EB48316A0>]}
+[0m09:03:54.273717 [debug] [MainThread]: Flushing usage events
+[0m09:03:55.480050 [debug] [MainThread]: An error was encountered while trying to flush usage events
+[0m09:10:24.414333 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002537EDADFD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x000002537C8FCCD0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000253018539D0>]}
+
+
+============================== 09:10:24.424163 | c945291f-3c81-41f9-9594-beffa0451ef1 ==============================
+[0m09:10:24.424163 [info ] [MainThread]: Running with dbt=1.13.0-b1
+[0m09:10:24.425479 [debug] [MainThread]: running dbt with arguments {'static_parser': 'True', 'no_print': 'None', 'maximum_seed_size_mib': '1', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'version_check': 'True', 'printer_width': '80', 'write_json': 'True', 'introspect': 'True', 'log_cache_events': 'False', 'empty': 'None', 'cache_selected_only': 'False', 'log_format': 'default', 'debug': 'False', 'fail_fast': 'False', 'profiles_dir': 'C:\\Users\\ihsan\\.dbt', 'send_anonymous_usage_stats': 'True', 'quiet': 'False', 'warn_error': 'None', 'partial_parse': 'True', 'use_colors': 'True', 'hints_enabled': 'True', 'invocation_command': 'dbt show --select int_order_items_enriched --limit 10', 'use_experimental_parser': 'False', 'indirect_selection': 'eager', 'log_path': 'logs'}
+[0m09:10:24.426213 [debug] [MainThread]: Tracking: tracking
+[0m09:10:24.427154 [error] [MainThread]: [[31mERROR[0m]: Encountered an error:
+Runtime Error
+  No dbt_project.yml found at expected path D:\Materi Data Engineer DE16\Tugas DE16\assignmentD25_DE16_DBT\Assignment_D25_Dataset\dbt_project.yml
+  Verify that each entry within packages.yml (and their transitive dependencies) contains a file named dbt_project.yml
+  
+[0m09:10:24.430514 [debug] [MainThread]: Command `dbt show` failed at 09:10:24.430234 after 0.37 seconds
+[0m09:10:24.431279 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000253017C22C0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000253017DFBF0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x00000253018916A0>]}
+[0m09:10:24.432002 [debug] [MainThread]: Flushing usage events
+[0m09:10:26.057918 [debug] [MainThread]: An error was encountered while trying to flush usage events

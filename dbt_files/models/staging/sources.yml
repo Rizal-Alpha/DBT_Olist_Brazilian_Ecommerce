@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: olistEcomm_raw
+    schema: raw
+    tables:
+      - name: customers
+      - name: products
+      - name: order_items
+      - name: product_category_translation
+      - name: orders
+      - name: sellers
+      - name: payments
+      - name: reviews
