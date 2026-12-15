@@ -203,7 +203,7 @@ sources:
 - untuk kolom terkait dengan harga, diputuskan bahwa jika null atau kosong maka akan diganti 0
 
 ```sql
--- stg_customer.sql
+-- stg_customer.sql===================
 SELECT
   nullif(trim(customer_id),'') customer_id,
 	nullif(trim(customer_unique_id),'') customer_unique_id,
@@ -212,7 +212,7 @@ SELECT
 	upper(nullif(trim(customer_state),'')) customer_state
 from {{source('olistEcomm_raw', 'customers')}}
 
---stg_order_items.sql
+--stg_order_items.sql==================
 SELECT
   nullif(trim(order_id), '') order_id,
 	nullif(trim(order_item_id),'') order_item_id,
@@ -223,7 +223,7 @@ SELECT
 	coalesce(nullif(trim(freight_value), '')::numeric,0) freight_value
 FROM {{source('olistEcomm_raw', 'order_items')}}
 
--- stg_orders.sql
+-- stg_orders.sql======================
 SELECT
   nullif(trim(order_id),'') order_id,
 	nullif(trim(customer_id),'') customer_id,
@@ -235,7 +235,7 @@ SELECT
 	nullif(trim(order_estimated_delivery_date),'')::timestamp order_estimated_delivery_date
 FROM {{source('olistEcomm_raw', 'orders')}}
 
--- stg_payments.sql
+-- stg_payments.sql===================
 SELECT
   nullif(trim(order_id),'') order_id,
 	nullif(trim(payment_sequential),'')::int payment_sequential,
@@ -244,13 +244,13 @@ SELECT
 	coalesce(nullif(trim(payment_value),'')::numeric, 0) payment_value
 FROM {{source('olistEcomm_raw', 'payments')}}
 
--- stg_product_category_translation.sql
+-- stg_product_category_translation.sql==============
 SELECT
   lower(nullif(trim(product_category_name),'')) product_category_name,
 	lower(nullif(trim(product_category_name_english),'')) product_category_name_english
 FROM {{source('olistEcomm_raw', 'product_category_translation')}}
 
--- stg_products.sql
+-- stg_products.sql==================
 SELECT
   nullif(trim(product_id),'') product_id,
 	lower(nullif(trim(product_category_name),'')) product_category_name,
@@ -263,7 +263,7 @@ SELECT
 	nullif(trim(product_width_cm),'')::int
 FROM {{source('olistEcomm_raw','products')}}
 
--- stg_reviews.sql
+-- stg_reviews.sql====================
 SELECT
   nullif(trim(review_id),'') review_id,
 	nullif(trim(order_id),'') order_id,
@@ -274,7 +274,7 @@ SELECT
 	nullif(trim(review_answer_timestamp),'')::timestamp review_answer_timestamp
   FROM {{source('olistEcomm_raw', 'reviews')}}
 
--- stg_sellers.sql
+-- stg_sellers.sql====================
 SELECT
   nullif(trim(seller_id),'') seller_id,
 	nullif(trim(seller_zip_code_prefix),'') seller_zip_code_prefix,
@@ -289,7 +289,7 @@ FROM {{source('olistEcomm_raw', 'sellers')}}
 - Kita buat dua file yaitu: int_order_items_enriched.sql dan int_payments_enriched.sql tapi untuk fact_reviews tidak perlu dibuat karena sudah bisa ditarik dari int_order_items_enriched
 
 ```sql
---int_orders_enriched.sql
+--int_orders_enriched.sql=====================
 
 --Untuk kolom2 di intermediate yg ingin dibuat berdasarkan level orders ini
 --cara liatnya bukan hanya di tabel orders, tapi segala tabel yg memiliki order_id.
@@ -335,7 +335,7 @@ LEFT JOIN order_items_agg oia on o.order_id = oia.order_id
 LEFT JOIN payments_agg pa on o.order_id = pa.order_id
 
 
---int_order_items_enriched.sql
+--int_order_items_enriched.sql===================
 
 --walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena
 --hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment
@@ -402,6 +402,189 @@ LEFT JOIN {{ref('stg_customers')}} c ON o.customer_id = c.customer_id
 
 #### 3. Marts:
 
-```sql
+![Diagram inisial relasi antar tabel](diagram_olistEcomm.jpg)
+![Bus Matrix Kimball Model](bus_matrix_olistEcomm.jpg)
 
+Tabel Dimension:
+
+```sql
+--dim_customers.sql======================
+SELECT
+  {{dbt_utils.generate_surrogate_key(['customer_id'])}} customer_sk,
+  customer_id,
+  customer_unique_id,
+  customer_city,
+  customer_state
+FROM {{ref('stg_customers')}}
+
+--dim_date.sql===========================
+/*
+--kita pakai seluruh kolom waktu untuk dilihat dan diambil mana max dan min di dalamnya (ini sudah disatukan dalam 1 kolom per barisnya dengan union dengan nama 'dt').
+--kita pakai 'Nested CTE' dimana CTE baru bisa jalan ketika berelasi
+--dgn CTE independent (all_dates)
+--materi baru: interval/buffer untuk fitur kalendar terpusat
+--ketika ditulis '2019-01-01'::date + interval '1 year', hasilnya 2020-01-01
+--Ketika ditulis '1 year - 1 day' di dalam interval PostgreSQL, artinya adalah durasi 1 tahun --dikurangi 1 hari (misalnya dari 2019-01-01 ditambah interval '1 year - 1 day' menjadi 2019-12-31
+--date_trunc harus tipe timestamp, klo tipe date, tidak bisa dioperasikan
+--(date_trunc perlu timestamp untuk dipotong).
+--Konversi ::date di dim_date dilakukan karena tujuan dim_date adalah kalender harian (per hari), --bukan per detik/jam.*/
+
+with all_dates as (
+    select order_purchase_timestamp::date as dt from {{ ref('stg_orders') }} where order_purchase_timestamp is not null
+    union all
+    select order_approved_at::date as dt from {{ ref('stg_orders') }} where order_approved_at is not null
+    union all
+    select order_delivered_carrier_date::date as dt from {{ ref('stg_orders') }} where order_delivered_carrier_date is not null
+    union all
+    select order_delivered_customer_date::date as dt from {{ ref('stg_orders') }} where order_delivered_customer_date is not null
+    union all
+    select order_estimated_delivery_date::date as dt from {{ ref('stg_orders') }} where order_estimated_delivery_date is not null
+),
+
+bounds as (
+    select
+        date_trunc('year', min(dt))::date as start_date,
+        (date_trunc('year', max(dt)) + interval '1 year - 1 day')::date as end_date
+    from all_dates
+),
+
+date_series as (
+    select generate_series(
+        (select start_date from bounds),
+        (select end_date from bounds),
+        '1 day'::interval
+    )::date as date_day
+)
+
+select
+    date_day,
+    extract(year from date_day)::int as year,
+    extract(month from date_day)::int as month_number,
+    to_char(date_day, 'Month') as month_name,
+    extract(day from date_day)::int as day_of_month,
+    to_char(date_day, 'Day') as day_name,
+    case
+        when extract(isodow from date_day) in (6, 7) then true
+        else false
+    end as is_weekend
+from date_series
+
+--dim_products.sql=========================
+SELECT
+  {{dbt_utils.generate_surrogate_key(['p.product_id'])}} product_sk,
+  p.product_id,
+  p.product_category_name_brazilian,
+  coalesce(pt.product_category_name_english, p.product_category_name, 'uncategorized') product_category_name,
+FROM {{ref('stg_products')}} p
+LEFT JOIN {{ref('stg_product_category_translation')}} pt
+
+--dim_sellers.sql==========================
+SELECT
+  {{dbt_utils.generate_surrogate_key(['seller_id'])}} seller_sk,
+  seller_id,
+  seller_city,
+  seller_state
+FROM {{ref('stg_sellers')}}
+```
+
+Tabel Fact:
+
+```sql
+--fact_orders.sql===========================
+
+--fact_orders => 1 baris = 1 order
+select
+    -- kunci (keys)
+    {{ dbt_utils.generate_surrogate_key(['order_id']) }} as order_sk,
+    {{ dbt_utils.generate_surrogate_key(['customer_id']) }} as customer_sk,
+
+    -- penanda grain level order
+    order_id,
+
+    -- tanggal kejadian (untuk join ke dim_date)
+    order_purchase_timestamp::date as order_purchase_date,
+    order_approved_at::date as order_approved_date,
+    order_delivered_carrier_date::date as order_delivered_carrier_date,
+    delivered_customer_date::date as order_delivered_customer_date,
+    order_estimated_delivery_date::date as order_estimated_delivery_date,
+
+    -- metrik agregasi level order
+    total_items,
+    items_gross_total,
+    total_payment_value,
+
+    -- status pesanan (degenerate dimension)
+    order_status
+from {{ ref('int_orders_enriched') }}
+
+
+--fact_order_items.sql=====================
+
+--fact_order_items => 1 baris = 1 order_item
+SELECT
+--kunci (keys)
+--order_item_sk, agar tiap baris di tabel fact ini bisa diketahui sk uniknya dari perpaduan
+--order dan order_item
+  {{dbt_utils.generate_surrogate_key(['order_id', 'order_item_id'])}} order_item_sk,
+  {{dbt_utils.generate_surrogate_key(['customer_id'])}} customer_sk,
+  {{dbt_utils.generate_surrogate_key(['product_id'])}} product_sk,
+  {{dbt_utils.generate_surrogate_key(['seller_id'])}} seller_sk,
+--penanda grain level order_item
+--contoh: Memeriksa item spesifik dalam pesanan: Misalnya ingin melihat detail item ke-1
+--vs. item ke-2 di order_id = 'xx'
+  order_id,
+  order_item_id,
+--tanggal kejadian (untuk join ke dim_date), klo order_items maka waktu terkait yaitu
+--waktu pembelian, kapan estimasi tiba, kapan secara nyata tiba
+  order_purchase_timestamp,
+  order_delivered_customer_date,
+  order_estimated_delivery_date,
+--metrik transaksi
+  item_price,
+  item_freight_value,
+  item_total_value,
+--status kejadian (degenerate dimension)
+  shipping_sla_status,
+  delivery_status
+FROM {{ref('int_order_items_enriched')}}
+
+
+--fact_payments.sql=======================
+
+--fact_payments => 1 baris = 1 pembayaran (order_id + payment_sequential)
+SELECT
+--kunci (keys)
+  {{dbt_utils.generate_surrogate_key(['p.order_id', 'p.payment_sequential'])}} payment_sk,
+  {{dbt_utils.generate_surrogate_key(['o.customer_id'])}} customer_sk,
+--penanda grain level payment
+  p.order_id,
+--tanggal kejadian (untuk join ke dim_date), kalo payment maka waktu yg relevan
+--adalah saat membeli
+  o.order_purchase_timestamp,
+--ini adalah degenerate dimension
+  p.payment_sequential,
+  p.payment_installments,
+--ini adalah metric
+  p.payment_value
+FROM {{ref('stg_payments')}} p
+LEFT JOIN {{ref('stg_orders')}} o ON p.order_id = o.order_id
+
+
+--fact_reviews.sql=======================
+
+--fact_reviews => 1 baris = 1 review (order_id + review_id)
+SELECT
+  {{dbt_utils.generate_surrogate_key(['r.order_id', 'r.review_id'])}} review_sk,
+--review itu terkait dengan customer_id dan ada di level orders
+  {{dbt_utils.generate_surrogate_key(['o.customer_id'])}} customer_sk,
+--penanda grain level review
+  r.order_id,
+  r.review_id,
+--tanggal kejadian (untuk join ke dim_date)
+  r.review_creation_date::date as review_creation_date,
+  r.review_answer_timestamp::date as review_answer_date,
+--metric
+  r.review_score
+FROM {{ref('stg_reviews')}} r
+LEFT JOIN {{ref('stg_orders')}} o ON r.order_id = o.order_id
 ```
