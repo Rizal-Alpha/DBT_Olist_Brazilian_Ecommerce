@@ -108,7 +108,7 @@ for col in kolom_teks:
 
 # 3. Simpan ke file baru dengan nama berbeda agar tidak tertukar
 df.to_csv(
-    'olist_reviews_final_v2.csv',
+    'olist_order_reviews_clean.csv',
     index=False,
     encoding='utf-8',
     quoting=csv.QUOTE_ALL
@@ -134,10 +134,10 @@ dbt init dbt_files #ini nama folder tempat file DBT akan disimpan
 - user: neondb_owner
 - pass: (password di neon)
 - dbname: dbt_assign25 (harus sama dengan database diatas tadi)
-- schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi).
+- schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi. dbt_dev ini akan ada di file `profile.yml` di lokalmu bukan di file DBT ini).
 - threads: 4
 
-#### Masuk hingga ke folder path dbt_files
+#### Di terminal, Masuk hingga ke folder path `dbt_files` lalu input ini:
 
 ```bash
 cd dbt_files
@@ -145,10 +145,10 @@ dbt debug
 #hasilnya harus:  All checks passed!.
 ```
 
-# Tahap 3: dbt_utils (berguna untuk surrogate key), tiga folder dalam models, konfigurasi folder tersebut dalam `dbt_project.yml`
+# Tahap 3: dbt_utils, models, konfigurasi `dbt_project.yml`
 
-- Untuk `dbt_utils` dengannya kita bisa memanggil _macro_ untuk surrogate_key
-  buat file `packages.yml` sejajar dengan `dbt_project.yml` isi dengan berikut:
+- fungsi `dbt_utils` adalah kita bisa memanggil _macro_ untuk dapatkan 'surrogate_key'
+- Buat file `packages.yml` sejajar dengan `dbt_project.yml` isi dengan berikut:
 
 ```yaml
 packages:
@@ -162,7 +162,7 @@ packages:
 dbt deps
 ```
 
-- lalu kita add folder di dalam _models_: staging (pembersihan ringan), intermediate (logika bisnis & join), marts (model kimball -- fact & dim)
+- lalu kita add folders di dalam _models_: staging (pembersihan ringan), intermediate (logika bisnis & join), marts (model kimball -- fact & dim)
 - lalu kita tambahkan di dalam `dbt_project.yml` di bagian paling bawah `models` menjadi:
 
 ```yaml
@@ -176,7 +176,7 @@ models:
       +materialized: table
 ```
 
-# Tahap 4:
+# Tahap 4: Staging, Intermediate, Marts
 
 #### 1. Staging:
 
@@ -184,6 +184,7 @@ models:
 
 ```yaml
 version: 2
+
 sources:
   - name: olistEcomm_raw
     schema: raw
@@ -287,7 +288,7 @@ FROM {{source('olistEcomm_raw', 'sellers')}}
 #### 2. Intermediate:
 
 - intermediate ini tempat logika pengolahan lebih lanjut agar di mart lebih bersih tinggal pakai hasil darinya.
-- Kita buat dua file yaitu: int_order_items_enriched.sql dan int_payments_enriched.sql tapi untuk fact_reviews tidak perlu dibuat karena sudah bisa ditarik dari int_order_items_enriched
+- Kita buat dua file yaitu: `int_order_items_enriched.sql` dan `int_payments_enriched.sql` tapi untuk `fact_reviews` tidak perlu dibuat karena sudah bisa ditarik dari `int_order_items_enriched`
 
 ```sql
 --int_orders_enriched.sql=====================
@@ -403,7 +404,9 @@ LEFT JOIN {{ref('stg_customers')}} c ON o.customer_id = c.customer_id
 
 #### 3. Marts:
 
+Berikut adalah rujukan awal untuk relasi antar tabel berdasarkan kesamaan kolom/atribut
 ![Diagram inisial relasi antar tabel](diagram_olistEcomm.png)
+Berikut adalah Bus Matrix untuk melihat hubungan antara tabel dimensi (pelaku dan object) dengan tabel fakta (kejadian/event). Di sini juga dapat dilihat bahwa 'confirmed dimension' atau jalur penghubung antar proses bisnis ada pada `dim_date` dan `dim_customers`
 ![Bus Matrix Kimball Model](bus_matrix_olistEcomm.jpg)
 
 Tabel Dimension:
@@ -477,7 +480,7 @@ from date_series
 SELECT
   {{dbt_utils.generate_surrogate_key(['p.product_id'])}} product_sk,
   p.product_id,
---tidak boleh ada dua nama kolom yg sama
+--tidak boleh ada dua nama kolom yg sama, misal sama2 'product_category_name'
   p.product_category_name product_category_name_brazilian,
   coalesce(pt.product_category_name_english, p.product_category_name, 'uncategorized') product_category_name
 FROM {{ref('stg_products')}} p
@@ -596,7 +599,7 @@ LEFT JOIN {{ref('stg_orders')}} o ON r.order_id = o.order_id
 
 # Tahap 5: Menambahkan Validasi Otomatis (dbt test) & Dokumentasi
 
-- Buat `marts.yml` dalam marts lalu isikan ini:
+- Buat `marts.yml` dalam folder marts lalu isikan ini:
 
 ```yaml
 version: 2
@@ -710,3 +713,24 @@ models:
                 to: ref('dim_customers')
                 field: customer_sk
 ```
+
+#### Lakukan validasi:
+
+- Untuk melakukan pengecekan misal cek salah tulis maka bisa jalankan di terminal (ctrl + backtick): `dbt run` dan `dbt test` lalu trace error yg terjadi di file terkait lalu perbaiki dan cek kembali
+- Jika sudah yakin, atau ingin jalankan pengecekan menyeluruh maka di terminal: `dbt build`
+- Jika berhasil PASS seluruhnya akan muncul status ini:
+  ![gambar di terminal dbt build successfully PASS](dbt_success_pass.png)
+- Maka akan terbentuk folder file DBT terkait di Postgre:
+  ![gambar folder DBT di pgsql](mart_to_pgsql.png)
+
+#### Lakukan dokumentasi (lineage graph)
+
+- jalankan ini di terminal:
+
+```bash
+dbt docs generate
+dbt docs serve
+```
+
+Jika berhasil, akan dialihkan ke localhost dashboard DBT terkait, tekan logo biru di sudut kanan bawah
+![gambar lineage graph berhasil](lineage_graph.png)
