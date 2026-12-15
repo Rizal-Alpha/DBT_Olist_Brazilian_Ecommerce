@@ -597,6 +597,15 @@ FROM {{ref('stg_reviews')}} r
 LEFT JOIN {{ref('stg_orders')}} o ON r.order_id = o.order_id
 ```
 
+### Note: Degenerate Dimension
+
+adalah kolom atribut dimensi (biasanya berupa kode, nomor transaksi, atau status) yang 'langsung disimpan' di dalam 'tabel fakta', tanpa dibuatkan tabel dimensi terpisah, hanya bertindak sebagai label atau identitas transaksi dan tidak punya banyak atribut deskriptif tambahan. Karena jika pun dibuatkan tabel dimensi terpisah, akan memboroskan JOIN tanpa nilai tambah.
+
+Cara membedakannya:
+
+1. Apakah kolom ini punya banyak informasi turunan/atribut (seperti kota, negara bagian, kategori, atau detail kalender)? Jika ya, lebih cocok masuk ke 'tabel dimensi'.
+2. Apakah kolom ini hanya kode urutan, nomor dokumen/transaksi, atau status/label pendek milik baris transaksi itu? Jika ya, taruh saja langsung di 'tabel fakta' sebagai degenerate dimension agar skema tetap ringkas dan tidak berlebihan tabel
+
 # Tahap 5: Menambahkan Validasi Otomatis (dbt test) & Dokumentasi
 
 - Buat `marts.yml` dalam folder marts lalu isikan ini:
