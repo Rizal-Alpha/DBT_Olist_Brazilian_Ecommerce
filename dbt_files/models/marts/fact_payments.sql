@@ -1,19 +1,18 @@
+--fact_payments => 1 baris = 1 pembayaran (order_id + payment_sequential)
+
 SELECT
 --kunci (keys)
-  {{dbt_utils.generate_surrogate_key(['order_id', 'payment_sequential'])}} payment_sk,
-  {{dbt_utils.generate_surrogate_key(['customer_id'])}} customer_sk,
---penanda grain level order_item
---contoh: Memeriksa item spesifik dalam pesanan: Misalnya ingin melihat detail item ke-1 vs. item ke-2 di order_id = 'xx'  
-  order_id,
-  order_item_id,
--- tanggal kejadian (untuk join ke dim_date)
-  order_purchase_timestamp,
-  order_delivered_customer_date,
-  order_estimated_delivery_date,
---metrik transaksi
-  total_items,
-  items_gross_total,
-  total_payment_value,
---status kejadian
-  order_status
-FROM {{ref('int_orders_enriched')}}
+  {{dbt_utils.generate_surrogate_key(['p.order_id', 'p.payment_sequential'])}} payment_sk,
+  {{dbt_utils.generate_surrogate_key(['o.customer_id'])}} customer_sk,
+--penanda grain level payment
+  p.order_id,
+--tanggal kejadian (untuk join ke dim_date), kalo payment maka waktu yg relevan 
+--adalah saat membeli
+  o.order_purchase_timestamp,
+--ini adalah degenerate dimension
+  p.payment_sequential,
+  p.payment_installments,
+--ini adalah metric
+  p.payment_value  
+FROM {{ref('stg_payments')}} p
+LEFT JOIN {{ref('stg_orders')}} o ON p.order_id = o.order_id

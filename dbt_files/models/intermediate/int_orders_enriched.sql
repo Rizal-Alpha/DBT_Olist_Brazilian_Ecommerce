@@ -3,7 +3,7 @@
 --Terkait dgn tabel payments (hanya agg (payments) yg bisa karena tujuannya 
 --cuma buat aggregasi (dalam hal ini: SUM), tidak semua kolom, 
 --karena kalau dilihat di datanya, banyak payment_sequential, payment_type, payment_installment 
---dari order_id yg berbeda memiliki order_id yg sama, karenanya order_id di sini bukanlah PK
+--dari order_item_id yg berbeda memiliki order_id yg sama, karenanya order_id di sini bukanlah PK
 --dari tabel payments 
 
 with order_items_agg as (
