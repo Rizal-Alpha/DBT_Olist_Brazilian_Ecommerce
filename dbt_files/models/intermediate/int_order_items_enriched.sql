@@ -39,7 +39,7 @@ SELECT
   oi.shipping_limit_date,
   ois.earliest_shipping_limit_date,
   ois.latest_shipping_limit_date,
-  o.orders_status,
+  o.order_status,
   o.order_purchase_timestamp,
   o.order_approved_at,
   o.order_delivered_carrier_date,

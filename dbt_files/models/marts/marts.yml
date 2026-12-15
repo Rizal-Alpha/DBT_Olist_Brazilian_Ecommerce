@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: 'Dimensi pelanggan toko'
+    columns:
+      - name: customer_sk
+        description: 'Surrogate key unik pelanggan'
+        data_data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: 'Dimensi kalender terpusat'
+    columns:
+      - name: date_sk
+        description: 'Surrogate key unik date'
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_products
+    description: 'Dimensi produk toko'
+    columns:
+      - name: product_sk
+        description: 'Surrogate key unik produk'
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_sellers
+    description: 'Dimensi para sales'
+    columns:
+      - name: seller_sk
+        description: 'Surrogate key unik para sales'
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_order_items
+    description: 'Tabel fakta item barang per pesanan'
+    columns:
+      - name: order_item_sk
+        description: 'Surrogate key unik order_item'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+      - name: product_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sk
+      - name: seller_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_sk
+
+  - name: fact_orders
+    description: 'Tabel fakta per pesanan'
+    columns:
+      - name: order_sk
+        description: 'Surrogate key unik pesanan'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+
+  - name: fact_payments
+    description: 'Tabel fakta per pembayaran'
+    columns:
+      - name: payment_sk
+        description: 'Surrogate key unik pembayaran'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+
+  - name: fact_reviews
+    description: 'Tabel fakta review pelanggan'
+    columns:
+      - name: review_sk
+        description: 'Surrogate key unik review'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk

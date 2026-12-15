@@ -37,6 +37,7 @@ date_series as (
 )
 
 select
+    {{dbt_utils.generate_surrogate_key(['date_day'])}} date_sk,
     date_day,
     extract(year from date_day)::int as year,
     extract(month from date_day)::int as month_number,

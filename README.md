@@ -201,85 +201,86 @@ sources:
 - buat file baru dengan judul "stg_nama_datasetmu" dari `products` `reviews` `payments` `sellers` `product_category_translation` `order_items` `orders` `customer` misal `stg_payments`
 - ambil data dari schema: raw di postgre lalu bersihkan/reformat, karena sebelumnya semua kolom di schema: raw masih ber-type _text_ dengan cara isikan tipe data yg tepat di tiap nama tabel staging
 - untuk kolom terkait dengan harga, diputuskan bahwa jika null atau kosong maka akan diganti 0
+- selalu di staging di tegaskan kembali karena trim hanya menerima tipe text/varchar sehingga kita recast ke ::text kembali biar sejalan dengan hasil source raw
 
 ```sql
 -- stg_customer.sql===================
 SELECT
-  nullif(trim(customer_id),'') customer_id,
-	nullif(trim(customer_unique_id),'') customer_unique_id,
-	nullif(trim(customer_zip_code_prefix),'')  customer_zip_code_prefix,
-	lower(nullif(trim(customer_city),'')) customer_city,
-	upper(nullif(trim(customer_state),'')) customer_state
+  nullif(trim(customer_id::text),'') customer_id,
+	nullif(trim(customer_unique_id::text),'') customer_unique_id,
+	nullif(trim(customer_zip_code_prefix::text),'')  customer_zip_code_prefix,
+	lower(nullif(trim(customer_city::text),'')) customer_city,
+	upper(nullif(trim(customer_state::text),'')) customer_state
 from {{source('olistEcomm_raw', 'customers')}}
 
 --stg_order_items.sql==================
 SELECT
-  nullif(trim(order_id), '') order_id,
-	nullif(trim(order_item_id),'') order_item_id,
-	nullif(trim(product_id),'') product_id,
-	nullif(trim(seller_id),'') seller_id,
-	nullif(trim(shipping_limit_date), '')::timestamp shipping_limit_date,
-	coalesce(nullif(trim(price),'')::numeric,0) price,
-	coalesce(nullif(trim(freight_value), '')::numeric,0) freight_value
+  nullif(trim(order_item_id::text),'') order_item_id,
+	nullif(trim(order_id::text), '') order_id,
+	nullif(trim(product_id::text),'') product_id,
+	nullif(trim(seller_id::text),'') seller_id,
+	nullif(trim(shipping_limit_date::text), '')::timestamp shipping_limit_date,
+	coalesce(nullif(trim(price::text),'')::numeric,0) price,
+	coalesce(nullif(trim(freight_value::text), '')::numeric,0) freight_value
 FROM {{source('olistEcomm_raw', 'order_items')}}
 
 -- stg_orders.sql======================
 SELECT
-  nullif(trim(order_id),'') order_id,
-	nullif(trim(customer_id),'') customer_id,
-	lower(nullif(trim(order_status),'')) order_status,
-	nullif(trim(order_purchase_timestamp),'')::timestamp order_purchase_timestamp,
-	nullif(trim(order_approved_at),'')::timestamp order_approved_at,
-	nullif(trim(order_delivered_carrier_date),'')::timestamp order_delivered_carrier_date,
-	nullif(trim(order_delivered_customer_date),'')::timestamp order_delivered_customer_date,
-	nullif(trim(order_estimated_delivery_date),'')::timestamp order_estimated_delivery_date
+  nullif(trim(order_id::text),'') order_id,
+	nullif(trim(customer_id::text),'') customer_id,
+	lower(nullif(trim(order_status::text),'')) order_status,
+	nullif(trim(order_purchase_timestamp::text),'')::timestamp order_purchase_timestamp,
+	nullif(trim(order_approved_at::text),'')::timestamp order_approved_at,
+	nullif(trim(order_delivered_carrier_date::text),'')::timestamp order_delivered_carrier_date,
+	nullif(trim(order_delivered_customer_date::text),'')::timestamp order_delivered_customer_date,
+	nullif(trim(order_estimated_delivery_date::text),'')::timestamp order_estimated_delivery_date
 FROM {{source('olistEcomm_raw', 'orders')}}
 
 -- stg_payments.sql===================
 SELECT
-  nullif(trim(order_id),'') order_id,
-	nullif(trim(payment_sequential),'')::int payment_sequential,
-	nullif(trim(payment_type),'') payment_type,
-	nullif(trim(payment_installments),'')::int payment_installments,
-	coalesce(nullif(trim(payment_value),'')::numeric, 0) payment_value
+  nullif(trim(order_id::text),'') order_id,
+	nullif(trim(payment_sequential::text),'')::int payment_sequential,
+	nullif(trim(payment_type::text),'') payment_type,
+	nullif(trim(payment_installments::text),'')::int payment_installments,
+	coalesce(nullif(trim(payment_value::text),'')::numeric, 0) payment_value
 FROM {{source('olistEcomm_raw', 'payments')}}
 
 -- stg_product_category_translation.sql==============
 SELECT
-  lower(nullif(trim(product_category_name),'')) product_category_name,
-	lower(nullif(trim(product_category_name_english),'')) product_category_name_english
+  lower(nullif(trim(product_category_name::text),'')) product_category_name,
+	lower(nullif(trim(product_category_name_english::text),'')) product_category_name_english
 FROM {{source('olistEcomm_raw', 'product_category_translation')}}
 
 -- stg_products.sql==================
 SELECT
-  nullif(trim(product_id),'') product_id,
-	lower(nullif(trim(product_category_name),'')) product_category_name,
-	nullif(trim(product_name_length),'')::int product_name_length,
-	nullif(trim(product_description_length),'')::int product_description_length,
-	nullif(trim(product_photos_qty),'')::int product_photos_qty,
-	nullif(trim(product_weight_g),'')::int product_weight_g,
-	nullif(trim(product_length_cm),'')::int product_length_cm,
-	nullif(trim(product_height_cm),'')::int product_height_cm,
-	nullif(trim(product_width_cm),'')::int
+  nullif(trim(product_id::text),'') product_id,
+	lower(nullif(trim(product_category_name::text),'')) product_category_name,
+	nullif(trim(product_name_length::text),'')::int product_name_length,
+	nullif(trim(product_description_length::text),'')::int product_description_length,
+	nullif(trim(product_photos_qty::text),'')::int product_photos_qty,
+	nullif(trim(product_weight_g::text),'')::int product_weight_g,
+	nullif(trim(product_length_cm::text),'')::int product_length_cm,
+	nullif(trim(product_height_cm::text),'')::int product_height_cm,
+	nullif(trim(product_width_cm::text),'')::int
 FROM {{source('olistEcomm_raw','products')}}
 
 -- stg_reviews.sql====================
 SELECT
-  nullif(trim(review_id),'') review_id,
-	nullif(trim(order_id),'') order_id,
-	nullif(trim(review_score),'')::int review_score,
-	nullif(trim(review_comment_title),'') review_comment_title,
-	nullif(trim(review_comment_message),'') review_comment_message,
-	nullif(trim(review_creation_date),'')::timestamp review_creation_date,
-	nullif(trim(review_answer_timestamp),'')::timestamp review_answer_timestamp
+  nullif(trim(review_id::text),'') review_id,
+	nullif(trim(order_id::text),'') order_id,
+	nullif(trim(review_score::text),'')::int review_score,
+	nullif(trim(review_comment_title::text),'') review_comment_title,
+	nullif(trim(review_comment_message::text),'') review_comment_message,
+	nullif(trim(review_creation_date::text),'')::timestamp review_creation_date,
+	nullif(trim(review_answer_timestamp::text),'')::timestamp review_answer_timestamp
   FROM {{source('olistEcomm_raw', 'reviews')}}
 
 -- stg_sellers.sql====================
 SELECT
-  nullif(trim(seller_id),'') seller_id,
-	nullif(trim(seller_zip_code_prefix),'') seller_zip_code_prefix,
-	lower(nullif(trim(seller_city),'')) seller_city,
-	nullif(trim(seller_state),'') seller_state
+  nullif(trim(seller_id::text),'') seller_id,
+	nullif(trim(seller_zip_code_prefix::text),'') seller_zip_code_prefix,
+	lower(nullif(trim(seller_city::text),'')) seller_city,
+	nullif(trim(seller_state::text),'') seller_state
 FROM {{source('olistEcomm_raw', 'sellers')}}
 ```
 
@@ -378,7 +379,7 @@ SELECT
   oi.shipping_limit_date,
   ois.earliest_shipping_limit_date,
   ois.latest_shipping_limit_date,
-  o.orders_status,
+  o.order_status,
   o.order_purchase_timestamp,
   o.order_approved_at,
   o.order_delivered_carrier_date,
@@ -402,7 +403,7 @@ LEFT JOIN {{ref('stg_customers')}} c ON o.customer_id = c.customer_id
 
 #### 3. Marts:
 
-![Diagram inisial relasi antar tabel](diagram_olistEcomm.jpg)
+![Diagram inisial relasi antar tabel](diagram_olistEcomm.png)
 ![Bus Matrix Kimball Model](bus_matrix_olistEcomm.jpg)
 
 Tabel Dimension:
@@ -418,16 +419,18 @@ SELECT
 FROM {{ref('stg_customers')}}
 
 --dim_date.sql===========================
-/*
---kita pakai seluruh kolom waktu untuk dilihat dan diambil mana max dan min di dalamnya (ini sudah disatukan dalam 1 kolom per barisnya dengan union dengan nama 'dt').
+
+--kita pakai seluruh kolom waktu untuk dilihat dan diambil mana max dan min di dalamnya
+--(ini sudah disatukan dalam 1 kolom per barisnya dengan union dengan nama 'dt').
 --kita pakai 'Nested CTE' dimana CTE baru bisa jalan ketika berelasi
 --dgn CTE independent (all_dates)
 --materi baru: interval/buffer untuk fitur kalendar terpusat
 --ketika ditulis '2019-01-01'::date + interval '1 year', hasilnya 2020-01-01
---Ketika ditulis '1 year - 1 day' di dalam interval PostgreSQL, artinya adalah durasi 1 tahun --dikurangi 1 hari (misalnya dari 2019-01-01 ditambah interval '1 year - 1 day' menjadi 2019-12-31
+--Ketika ditulis '1 year - 1 day' di dalam interval PostgreSQL, artinya adalah durasi 1 tahun --dikurangi 1 hari (misalnya dari 2019-01-01 ditambah interval '1 year - 1 day'
+--menjadi 2019-12-31
 --date_trunc harus tipe timestamp, klo tipe date, tidak bisa dioperasikan
 --(date_trunc perlu timestamp untuk dipotong).
---Konversi ::date di dim_date dilakukan karena tujuan dim_date adalah kalender harian (per hari), --bukan per detik/jam.*/
+--Konversi ::date di dim_date dilakukan karena tujuan dim_date adalah kalender harian (per hari), --bukan per detik/jam.
 
 with all_dates as (
     select order_purchase_timestamp::date as dt from {{ ref('stg_orders') }} where order_purchase_timestamp is not null
@@ -457,6 +460,7 @@ date_series as (
 )
 
 select
+    {{dbt_utils.generate_surrogate_key(['date_day'])}} date_sk,
     date_day,
     extract(year from date_day)::int as year,
     extract(month from date_day)::int as month_number,
@@ -473,10 +477,11 @@ from date_series
 SELECT
   {{dbt_utils.generate_surrogate_key(['p.product_id'])}} product_sk,
   p.product_id,
-  p.product_category_name_brazilian,
-  coalesce(pt.product_category_name_english, p.product_category_name, 'uncategorized') product_category_name,
+--tidak boleh ada dua nama kolom yg sama
+  p.product_category_name product_category_name_brazilian,
+  coalesce(pt.product_category_name_english, p.product_category_name, 'uncategorized') product_category_name
 FROM {{ref('stg_products')}} p
-LEFT JOIN {{ref('stg_product_category_translation')}} pt
+LEFT JOIN {{ref('stg_product_category_translation')}} pt ON p.product_category_name = pt.product_category_name
 
 --dim_sellers.sql==========================
 SELECT
@@ -505,7 +510,7 @@ select
     order_purchase_timestamp::date as order_purchase_date,
     order_approved_at::date as order_approved_date,
     order_delivered_carrier_date::date as order_delivered_carrier_date,
-    delivered_customer_date::date as order_delivered_customer_date,
+    order_delivered_customer_date::date as order_delivered_customer_date,
     order_estimated_delivery_date::date as order_estimated_delivery_date,
 
     -- metrik agregasi level order
@@ -587,4 +592,121 @@ SELECT
   r.review_score
 FROM {{ref('stg_reviews')}} r
 LEFT JOIN {{ref('stg_orders')}} o ON r.order_id = o.order_id
+```
+
+# Tahap 5: Menambahkan Validasi Otomatis (dbt test) & Dokumentasi
+
+- Buat `marts.yml` dalam marts lalu isikan ini:
+
+```yaml
+version: 2
+#ini memang harus berjarak spasi jangan dikasi dekat.
+models:
+  - name: dim_customers
+    description: 'Dimensi pelanggan toko'
+    columns:
+      - name: customer_sk
+        description: 'Surrogate key unik pelanggan'
+        data_data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: 'Dimensi kalender terpusat'
+    columns:
+      - name: date_sk
+        description: 'Surrogate key unik date'
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_products
+    description: 'Dimensi produk toko'
+    columns:
+      - name: product_sk
+        description: 'Surrogate key unik produk'
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_sellers
+    description: 'Dimensi para sales'
+    columns:
+      - name: seller_sk
+        description: 'Surrogate key unik para sales'
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_order_items
+    description: 'Tabel fakta item barang per pesanan'
+    columns:
+      - name: order_item_sk
+        description: 'Surrogate key unik order_item'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+      - name: product_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sk
+      - name: seller_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_sk
+
+  - name: fact_orders
+    description: 'Tabel fakta per pesanan'
+    columns:
+      - name: order_sk
+        description: 'Surrogate key unik pesanan'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+
+  - name: fact_payments
+    description: 'Tabel fakta per pembayaran'
+    columns:
+      - name: payment_sk
+        description: 'Surrogate key unik pembayaran'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+
+  - name: fact_reviews
+    description: 'Tabel fakta review pelanggan'
+    columns:
+      - name: review_sk
+        description: 'Surrogate key unik review'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
 ```

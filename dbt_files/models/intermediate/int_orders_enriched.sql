@@ -31,7 +31,7 @@ SELECT
   o.order_purchase_timestamp,
   o.order_approved_at,
   o.order_delivered_carrier_date,
-  o.delivered_customer_date,
+  o.order_delivered_customer_date,
   o.order_estimated_delivery_date,
   coalesce(oia.total_items,0) total_items,
   coalesce(oia.items_gross_total,0) items_gross_total,

@@ -11,7 +11,7 @@ select
     order_purchase_timestamp::date as order_purchase_date,
     order_approved_at::date as order_approved_date,
     order_delivered_carrier_date::date as order_delivered_carrier_date,
-    delivered_customer_date::date as order_delivered_customer_date,
+    order_delivered_customer_date::date as order_delivered_customer_date,
     order_estimated_delivery_date::date as order_estimated_delivery_date,
 
     -- metrik agregasi level order
