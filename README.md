@@ -447,11 +447,10 @@ FROM {{ref('stg_customers')}}
 --setelahnya kita lakukan Konversi ::date di dim_date dilakukan karena tujuan dim_date adalah
 --kalender harian (per hari), --bukan per detik/jam.
 
---kita pakai dt untuk seluruh kolom/atribut yg terkait dengan waktu
---(ini sudah disatukan dalam 1 kolom per barisnya dengan union dengan nama 'dt').
---kita pakai 'Nested CTE' dimana CTE baru bisa jalan ketika berelasi
---dgn CTE independent (all_dates)
-
+--CTE all_dates (Mengumpulkan Semua Tanggal):
+--Mengambil 5 kolom tanggal berbeda dari tabel stg_orders (waktu beli, disetujui, dikirim ke kurir,
+--sampai ke pelanggan, dan estimasi sampai), mengubahnya menjadi tipe tanggal saja (::date), dan
+--menumpuknya ke bawah (UNION ALL) menjadi satu kolom dt.
 with all_dates as (
     select order_purchase_timestamp::date as dt from {{ ref('stg_orders') }} where order_purchase_timestamp is not null
     union all
@@ -463,14 +462,19 @@ with all_dates as (
     union all
     select order_estimated_delivery_date::date as dt from {{ ref('stg_orders') }} where order_estimated_delivery_date is not null
 ),
-
+--CTE bounds (Menentukan Batas Awal & Akhir Tahun):
+--Mencari tanggal paling awal (min(dt)) dan paling akhir (max(dt)).
+--date_trunc('year', min(dt)) membulatkan tanggal terawal ke 1 Januari di tahun tersebut.
+--date_trunc('year', max(dt)) + interval '1 year - 1 day' membulatkan tanggal terakhir ke 31 Desember di tahun tersebut.
 bounds as (
     select
         date_trunc('year', min(dt))::date as start_date,
         (date_trunc('year', max(dt)) + interval '1 year - 1 day')::date as end_date
     from all_dates
 ),
-
+--CTE date_series (Membuat Deretan Tanggal Harian):
+--Menggunakan fungsi generate_series untuk mengisi semua tanggal tanpa ada yang bolong (loncat) dari start_date
+--sampai end_date dengan selisih 1 hari ('1 day'::interval).
 date_series as (
     select generate_series(
         (select start_date from bounds),
@@ -501,6 +505,7 @@ SELECT
   p.product_id,
 --tidak boleh ada dua nama kolom yg sama, misal sama2 'product_category_name'
   p.product_category_name product_category_name_brazilian,
+--ambil versi english dulu, jika kosong ambil versi yg brazil, jika kosong ganti label dengan 'uncategorized'
   coalesce(pt.product_category_name_english, p.product_category_name, 'uncategorized') product_category_name
 FROM {{ref('stg_products')}} p
 LEFT JOIN {{ref('stg_product_category_translation')}} pt ON p.product_category_name = pt.product_category_name
