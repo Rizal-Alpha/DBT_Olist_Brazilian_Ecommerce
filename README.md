@@ -143,8 +143,10 @@ dbt init dbt_files #ini nama folder tempat file DBT akan disimpan
 - user: neondb_owner
 - pass: (password di neon)
 - dbname: dbt_assign25 (harus sama dengan database diatas tadi)
-- schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi. dbt_dev ini akan ada di file `profile.yml` di lokalmu bukan di file DBT ini).
+- schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi. dbt_dev ini selain akan muncul menjadi nama schema di Postgres tapi juga muncul di file `profile.yml` di lokalmu).
 - threads: 4
+
+maka akan muncul file dan/atau folder generated otomatis seperti: analyses, macros, models, seeds, snapshots, tests dan lainnya
 
 #### Di terminal, Masuk hingga ke folder path `dbt_files` lalu input ini:
 
@@ -157,7 +159,7 @@ dbt debug
 # Tahap 3: dbt_utils, models, konfigurasi `dbt_project.yml`
 
 - fungsi `dbt_utils` adalah kita bisa memanggil _macro_ untuk dapatkan 'surrogate_key'
-- Buat file `packages.yml` sejajar dengan `dbt_project.yml` isi dengan berikut:
+- Buat file baru bernama `packages.yml` sejajar dengan `dbt_project.yml` isi dengan berikut:
 
 ```yaml
 packages:
@@ -189,7 +191,8 @@ models:
 
 #### 1. Staging:
 
-- buat file baru di `staging` yaitu: `sources.yml` berisikan: ('raw' di sini sama dengan nama schema di database postgre: dbt_assign25)
+- buat file baru di `staging` yaitu: `sources.yml`
+  berisikan: ('raw' di sini sama dengan nama schema di database postgre: dbt_assign25)
 
 ```yaml
 version: 2
@@ -208,7 +211,7 @@ sources:
       - name: reviews
 ```
 
-- buat file baru dengan judul "stg_nama_datasetmu" dari `products` `reviews` `payments` `sellers` `product_category_translation` `order_items` `orders` `customer` misal `stg_payments`
+- buat file baru dengan judul "stg\_[nama_datasetmu]" dari `products` `reviews` `payments` `sellers` `product_category_translation` `order_items` `orders` `customer` misal `stg_payments`
 - ambil data dari schema: raw di postgre lalu bersihkan/reformat, karena sebelumnya semua kolom di schema: raw masih ber-type _text_ dengan cara isikan tipe data yg tepat di tiap nama tabel staging
 - untuk kolom terkait dengan harga, diputuskan bahwa jika null atau kosong maka akan diganti 0
 - selalu di staging di tegaskan kembali karena trim hanya menerima tipe text/varchar sehingga kita recast ke ::text kembali biar sejalan dengan hasil source raw
@@ -297,18 +300,18 @@ FROM {{source('olistEcomm_raw', 'sellers')}}
 #### 2. Intermediate:
 
 - intermediate ini tempat logika pengolahan lebih lanjut agar di mart lebih bersih tinggal pakai hasil darinya.
-- Kita buat dua file yaitu: `int_order_items_enriched.sql` dan `int_payments_enriched.sql` tapi untuk `fact_reviews` tidak perlu dibuat karena sudah bisa ditarik dari `int_order_items_enriched`
+- Kita buat dua file yaitu: `int_order_items_enriched.sql` dan `int_orders_enriched.sql`
 
 ```sql
 --int_orders_enriched.sql=====================
 
 --Untuk kolom2 di intermediate yg ingin dibuat berdasarkan level orders ini
 --cara liatnya bukan hanya di tabel orders, tapi segala tabel yg memiliki order_id.
---Terkait dgn tabel payments (hanya agg (payments) yg bisa karena tujuannya
+--Terkait dgn tabel payments (hanya "payment_value" yg bisa karena tujuannya
 --cuma buat aggregasi (dalam hal ini: SUM), tidak semua kolom,
 --karena kalau dilihat di datanya, banyak payment_sequential, payment_type, payment_installment
---dari order_item_id yg berbeda memiliki order_id yg sama, karenanya order_id di sini bukanlah PK
---dari tabel payments
+--dari order_item_id yg berbeda memiliki order_id yg sama bisa berakibat fan-out,
+--karenanya order_id di sini bukanlah PK dari tabel payments
 
 with order_items_agg as (
   SELECT
@@ -348,11 +351,11 @@ LEFT JOIN payments_agg pa on o.order_id = pa.order_id
 
 --int_order_items_enriched.sql===================
 
---walau ini adalah level order_item, group by tetap dilakukan berdasar order_id karena
---hanya untuk perbandingan logika case-when bukan untuk dijumlahkan, itu sebabnya payment
---tidak bisa karena di tabelnya terhubung dengan level order_id sedangkan price
---dan freight_value ada di tabel order_items sehingga price dan fv tadi kita
---masukkan ke query utama
+--Di CTE ini, walau query utamanya adalah level order_item, group by-nya tetap dilakukan berdasar order_id karena
+--hanya untuk perbandingan logika case-when (dari row hingga sekian mana yg max dan mana yg min)
+--bukan untuk dijumlahkan (dan memang aneh klo dijumlahkan), itu sebabnya payment tidak bisa karena di tabelnya terhubung
+--dengan level order_id sedangkan price dan freight_value ada di tabel order_items
+--sehingga price dan fv tadi kita masukkan ke query utama
 with order_items_shipping as (
   SELECT
     order_id,
@@ -363,9 +366,7 @@ with order_items_shipping as (
 )
 
 --di tabel order_items, dapat diketahui data2 yg bisa diolah adalah price, freight_value
---stg_product (ada product_id), stg_seller (ada seller_id), shipping_limit_date
---(karena hasil olahan terkait dgn tabel orders maka shipping_limit_date dilakukan
---aggregasi di level GROUP BY order_id, baca lagi diatas)
+--stg_product (ada product_id), stg_seller (ada seller_id) ambil yg sekiranya penting buat perjelas analisis, shipping_limit_date
 SELECT
   --identitas per tabel
   oi.order_id,
@@ -385,7 +386,11 @@ SELECT
   oi.freight_value::numeric item_freight_value,
   (oi.price::numeric + oi.freight_value::numeric) item_total_value,
 
-  --data terkait waktu
+  --data terkait waktu: hanya untuk fitur perbandingan (walau ini mayoritas ada di level orders,
+  --tapi karena waktu terkait oi dan ois telah diseragamkan ke level orders maka bisa dibandingkan)
+  --ini tidak akan memicu fan-out mengapa? karena one (level orders) to many (order_items) hanya 1x join
+  --yg bahaya tu misalnya Challenges(challenge_id)(one) disatukan ke View_Stats(challenge_id)(many)
+  --lalu tanpa lakukan CTE, langsung digabungkan lagi ke Submission_Stats(challenge_id)(many)
   oi.shipping_limit_date,
   ois.earliest_shipping_limit_date,
   ois.latest_shipping_limit_date,
@@ -430,19 +435,22 @@ SELECT
   customer_state
 FROM {{ref('stg_customers')}}
 
---dim_date.sql===========================
 
---kita pakai seluruh kolom waktu untuk dilihat dan diambil mana max dan min di dalamnya
+
+--dim_date.sql===========================
+--materi baru: interval/buffer untuk fitur kalendar terpusat
+--ketika ditulis '2019-01-01'::date + interval '1 year', hasilnya 2020-01-01
+--Ketika ditulis '1 year - 1 day' di dalam interval PostgreSQL, artinya adalah durasi 1 tahun
+--dikurangi 1 hari (misalnya dari 2019-01-01 ditambah interval '1 year - 1 day' menjadi 2019-12-31
+--date_trunc harus tipe timestamp, klo tipe date, tidak bisa dioperasikan
+--(date_trunc perlu timestamp untuk dipotong).
+--setelahnya kita lakukan Konversi ::date di dim_date dilakukan karena tujuan dim_date adalah
+--kalender harian (per hari), --bukan per detik/jam.
+
+--kita pakai dt untuk seluruh kolom/atribut yg terkait dengan waktu
 --(ini sudah disatukan dalam 1 kolom per barisnya dengan union dengan nama 'dt').
 --kita pakai 'Nested CTE' dimana CTE baru bisa jalan ketika berelasi
 --dgn CTE independent (all_dates)
---materi baru: interval/buffer untuk fitur kalendar terpusat
---ketika ditulis '2019-01-01'::date + interval '1 year', hasilnya 2020-01-01
---Ketika ditulis '1 year - 1 day' di dalam interval PostgreSQL, artinya adalah durasi 1 tahun --dikurangi 1 hari (misalnya dari 2019-01-01 ditambah interval '1 year - 1 day'
---menjadi 2019-12-31
---date_trunc harus tipe timestamp, klo tipe date, tidak bisa dioperasikan
---(date_trunc perlu timestamp untuk dipotong).
---Konversi ::date di dim_date dilakukan karena tujuan dim_date adalah kalender harian (per hari), --bukan per detik/jam.
 
 with all_dates as (
     select order_purchase_timestamp::date as dt from {{ ref('stg_orders') }} where order_purchase_timestamp is not null
@@ -485,6 +493,8 @@ select
     end as is_weekend
 from date_series
 
+
+
 --dim_products.sql=========================
 SELECT
   {{dbt_utils.generate_surrogate_key(['p.product_id'])}} product_sk,
@@ -494,6 +504,8 @@ SELECT
   coalesce(pt.product_category_name_english, p.product_category_name, 'uncategorized') product_category_name
 FROM {{ref('stg_products')}} p
 LEFT JOIN {{ref('stg_product_category_translation')}} pt ON p.product_category_name = pt.product_category_name
+
+
 
 --dim_sellers.sql==========================
 SELECT
@@ -507,8 +519,10 @@ FROM {{ref('stg_sellers')}}
 Tabel Fact:
 
 ```sql
---fact_orders.sql===========================
 
+
+
+--fact_orders.sql===========================
 --fact_orders => 1 baris = 1 order
 select
     -- kunci (keys)
@@ -535,8 +549,9 @@ select
 from {{ ref('int_orders_enriched') }}
 
 
---fact_order_items.sql=====================
 
+
+--fact_order_items.sql=====================
 --fact_order_items => 1 baris = 1 order_item
 SELECT
 --kunci (keys)
@@ -566,8 +581,11 @@ SELECT
 FROM {{ref('int_order_items_enriched')}}
 
 
---fact_payments.sql=======================
 
+
+--fact_payments.sql=======================
+--karena tidak memiliki PK dan memilki relasi dengan FK maka biar unik kita satukan dengan atribut lain
+--sehingga surrogate_key yg dihasilkan akan merujuk kesitu
 --fact_payments => 1 baris = 1 pembayaran (order_id + payment_sequential)
 SELECT
 --kunci (keys)
@@ -587,8 +605,9 @@ FROM {{ref('stg_payments')}} p
 LEFT JOIN {{ref('stg_orders')}} o ON p.order_id = o.order_id
 
 
---fact_reviews.sql=======================
 
+
+--fact_reviews.sql=======================
 --fact_reviews => 1 baris = 1 review (order_id + review_id)
 SELECT
   {{dbt_utils.generate_surrogate_key(['r.order_id', 'r.review_id'])}} review_sk,
