@@ -91,19 +91,28 @@ import ftfy
 df = pd.read_csv('olist_order_reviews_dataset.csv', engine='python')
 
 def bersihkan_total(teks):
+    #isinstance(teks, str) artinya: "Apakah isi dari teks adalah sebuah string (tulisan)?"
+    #jika salah maka masukkan ke conversi dibawahnya, jika benar maka kembalikan/return apa adanya
     if not isinstance(teks, str):
         return teks
     # Perbaiki mojibake (ParabÃ©ns -> Parabéns)
     teks = ftfy.fix_text(teks)
     # Hapus tanda kutip ganda dan backslash yang merusak struktur CSV
+    # backlash biasanya terjadi krna salah ketik user krna tombol dekat "enter",
+    # atau krena data dari API format JSON yg belum dibersihkan atau user nakal (injection)
+    # padahal di dunia komputer: kombinasi \" (backslash diikuti kutip) punya arti khusus:
+    #"Jangan anggap tanda kutip ini sebagai penutup kolom, anggap saja sebagai bagian dari tulisan biasa!"
+    #akibatnya yg akan masuk ke kolom yg bukan tempatnya
     teks = teks.replace('"', '').replace('\\', '')
     # Ganti SEMUA jenis enter, tab, dan karakter kontrol tersembunyi dengan spasi biasa
     teks = re.sub(r'[\r\n\t\x00-\x1f\x7f-\x9f\u2028\u2029]+', ' ', teks)
     return teks.strip()
 
-# 2. Terapkan ke semua kolom teks
+# 2. Terapkan ke semua kolom yg berbasis teks (bertipe obejct, string),
+# .columns   ambil nama kolom terkait dan simpan ke list
 kolom_teks = df.select_dtypes(include=['object', 'string']).columns
 for col in kolom_teks:
+# disini, fungsi dipanggil dengan parameternya (teks) sudah dialihkan ke .apply()
     df[col] = df[col].apply(bersihkan_total)
 
 # 3. Simpan ke file baru dengan nama berbeda agar tidak tertukar
