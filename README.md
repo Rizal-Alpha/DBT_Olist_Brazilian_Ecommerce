@@ -137,10 +137,12 @@ dbt init dbt_files #ini nama folder tempat file DBT akan disimpan
 
 #### isi jawaban dari dbt init:
 
-- Database: postgres
-- host: ep-dry-cake-a1f2781s-pooler.ap-southeast-1.aws.neon.tech
+BEST PRACTICE: sebenarnya harus pakai .env
+
+- Database: dbt_assign25 (harus sama)
+- host: host di neon
 - port: 5432
-- user: neondb_owner
+- user: role di neon
 - pass: (password di neon)
 - dbname: dbt_assign25 (harus sama dengan database diatas tadi)
 - schema: dbt_dev (Ini praktik terbaik: hasil uji coba masuk ke schema dbt_dev dulu, bukan langsung ke produksi. dbt_dev ini selain akan muncul menjadi nama schema di Postgres tapi juga muncul di file `profile.yml` di lokalmu).
